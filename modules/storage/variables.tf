@@ -33,3 +33,18 @@ variable "writer_principal_id" {
 variable "tags" {
   type = map(string)
 }
+
+variable "cmk_key_id" {
+  description = "Versionless Key Vault key ID used to encrypt the account."
+  type        = string
+}
+
+variable "cmk_identity_id" {
+  description = "User-assigned identity allowed to use the CMK."
+  type        = string
+}
+
+variable "vnet_id" {
+  description = "VNet linked to the private DNS zone for the blob private endpoint."
+  type        = string
+}

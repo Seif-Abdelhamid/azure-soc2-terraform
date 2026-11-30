@@ -37,10 +37,11 @@ resource "azurerm_linux_virtual_machine" "vm" {
   }
 
   os_disk {
-    name                 = "osdisk-${var.name}-vm"
-    caching              = "ReadWrite"
-    storage_account_type = "Standard_LRS"
-    disk_size_gb         = 30
+    name                   = "osdisk-${var.name}-vm"
+    caching                = "ReadWrite"
+    storage_account_type   = "Standard_LRS"
+    disk_size_gb           = 30
+    disk_encryption_set_id = var.disk_encryption_set_id # customer-managed key
   }
 
   source_image_reference {

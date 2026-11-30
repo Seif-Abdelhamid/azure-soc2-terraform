@@ -1,16 +1,23 @@
 # azure-soc2-terraform
 
+![terraform-ci](https://github.com/Seif-Abdelhamid/azure-soc2-terraform/actions/workflows/terraform-ci.yml/badge.svg)
+
 A small Azure environment defined entirely in Terraform, deployed for real, and assessed with
 open-source [Prowler](https://github.com/prowler-cloud/prowler) against its Azure SOC 2 framework.
-The first scan found gaps; I fixed the low-cost ones in Terraform and scanned again.
+I scanned it, fixed what the scan found in Terraform, and scanned again, three times.
 
-**Result:** 46 automated checks. Before remediation **15 pass / 31 fail**; after remediation **26 pass / 20 fail**.
-Every remaining failure is either a paid Azure feature (Defender plans, customer-managed keys,
-private endpoints, Traffic Analytics) or a subscription-wide setting, and each one is explained below.
+| Scan | What changed before it                                                                       | Checks | Pass   | Fail   |
+| ---- | -------------------------------------------------------------------------------------------- | ------ | ------ | ------ |
+| 1    | Baseline: network, VM, storage, identity, activity-log export                                | 46     | 15     | 31     |
+| 2    | + 10 activity-log alerts, VNet flow logs with 90-day retention                               | 46     | 26     | 20     |
+| 3    | + Key Vault customer-managed keys (storage + disk), blob private endpoint, Traffic Analytics | 51     | **35** | **16** |
+
+**Every lab resource now passes every check that applies to it**, except one: the Key Vault has no private endpoint.
+The other 15 failures are subscription-wide Microsoft Defender for Cloud plans, which are paid and explained below.
 
 - [`soc2-report.html`](soc2-report.html): Prowler's HTML report from the final scan (redacted)
-- [`reports/soc2-report-before-remediation.html`](reports/soc2-report-before-remediation.html): the first scan (redacted)
-- [`reports/soc2-findings-after.csv`](reports/soc2-findings-after.csv): every finding with its SOC 2 criteria mapping (redacted)
+- [`reports/soc2-report-before-remediation.html`](reports/soc2-report-before-remediation.html) and [`reports/soc2-report-scan2.html`](reports/soc2-report-scan2.html): the earlier scans
+- [`reports/soc2-findings.csv`](reports/soc2-findings.csv): every final finding with its SOC 2 criteria mapping (e.g. CC6.1, CC7.2)
 
 > These are automated configuration checks that support SOC 2 readiness. They are not a SOC 2
 > audit or attestation: SOC 2 also covers policies, processes and evidence over time that no
@@ -20,60 +27,66 @@ private endpoints, Traffic Analytics) or a subscription-wide setting, and each o
 
 ```
 Subscription
-└── rg-soc2lab-<suffix>                 (North Central US)
-    ├── vnet-…  10.20.0.0/16
-    │   └── snet-private 10.20.1.0/24   no default outbound internet, Storage service endpoint
-    │       └── nsg-…-private           SSH only from inside the VNet; explicit deny from Internet
-    ├── vm-…  Ubuntu 24.04, Standard_B2ats_v2
-    │       no public IP · SSH key only · Secure Boot + vTPM · platform patching
-    ├── id-…-vm  user-assigned managed identity
-    │       └── Storage Blob Data Contributor on the log account only
-    ├── <prefix><suffix>logs  storage account for logs
-    │       HTTPS + TLS 1.2 only · no public blobs · no shared keys (Entra ID auth only)
-    │       firewall default-deny (lab subnet + trusted Azure services) · infrastructure encryption
-    │       versioning + 7-day soft delete · lifecycle expiry of old logs
-    ├── 10 activity-log alerts           security-relevant changes anywhere in the subscription
-    └── VNet flow log (90-day retention) via the regional Network Watcher
-Subscription Activity Log → exported to the log storage account
+├── Activity Log ──────────────────────────────► exported to the log storage account
+└── rg-soc2lab-<suffix>   (North Central US)
+    ├── vnet  10.20.0.0/16
+    │   └── snet-private 10.20.1.0/24   no default outbound internet · NSG · Storage service endpoint
+    │       ├── vm  Ubuntu 24.04         no public IP · SSH key only · Secure Boot + vTPM · auto-patching
+    │       │                            OS disk encrypted with a customer-managed key (Disk Encryption Set)
+    │       └── private endpoint ──────► log storage (blob), resolved via privatelink.blob.core.windows.net
+    ├── log storage account              CMK-encrypted · TLS 1.2 · HTTPS only · no public blobs · no shared keys
+    │                                    firewall default-deny · versioning + soft delete · lifecycle expiry
+    ├── key vault                        RBAC only · purge protection · firewall default-deny
+    │   ├── cmk-storage, cmk-disk        RSA 3072 · 1-year expiry · automatic rotation
+    │   └── AuditEvent logs ───────────► log storage
+    ├── managed identities               VM → blob writer on the log account only; storage → key unwrap only
+    ├── 10 activity-log alerts           NSG / public IP / policy / security solution / SQL firewall changes
+    ├── Log Analytics workspace          Traffic Analytics, 1 GB/day cap
+    └── VNet flow log ─────────────────► log storage (90 days) + Traffic Analytics
 ```
 
-| Module     | File                 | Resources                                                                 |
-| ---------- | -------------------- | ------------------------------------------------------------------------- |
-| network    | `modules/network`    | VNet, private subnet, NSG + association                                   |
-| compute    | `modules/compute`    | NIC (no public IP), Linux VM                                              |
-| storage    | `modules/storage`    | log storage account, private container, lifecycle policy, role assignment |
-| identity   | `modules/identity`   | user-assigned managed identity for the VM                                 |
-| monitoring | `modules/monitoring` | 10 activity-log alerts, optional e-mail action group, VNet flow log       |
-| root       | `main.tf`            | resource group, module wiring, subscription Activity Log export           |
+| Module     | Path                 | What it creates                                                                                        |
+| ---------- | -------------------- | ------------------------------------------------------------------------------------------------------ |
+| network    | `modules/network`    | VNet, private subnet, NSG + association                                                                |
+| compute    | `modules/compute`    | NIC (no public IP), Linux VM with CMK disk                                                             |
+| storage    | `modules/storage`    | log storage account (CMK), container, lifecycle policy, role assignment, blob private endpoint + DNS   |
+| identity   | `modules/identity`   | user-assigned managed identity for the VM                                                              |
+| security   | `modules/security`   | Key Vault, two CMKs with rotation, Disk Encryption Set, storage-CMK identity, RBAC                     |
+| monitoring | `modules/monitoring` | 10 activity-log alerts, optional e-mail action group, VNet flow log, Log Analytics + Traffic Analytics |
+| root       | `main.tf`            | resource group, module wiring, Activity Log export, Key Vault audit logging                            |
 
-The SSH private key never enters Terraform state: the VM gets only the public key from a file.
+Design notes:
+
+- **No secrets in state or code.** The VM gets only an SSH public key from a file, and storage uses Entra ID auth (shared keys disabled).
+- **Least privilege.** Each identity gets one role on one resource.
+- **No drift.** After every apply, `terraform plan -detailed-exitcode` returns 0, so the code matches what's running.
+- **CI.** The GitHub Actions workflow checks `terraform fmt` and `terraform validate`, and re-runs the redaction check on every published report.
 
 ## Reproduce it
 
-Requirements: an Azure subscription (I used Azure for Students), [Terraform](https://developer.hashicorp.com/terraform/install) ≥ 1.6,
-[Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), Python 3.10–3.12 for Prowler.
+Requirements: an Azure subscription (I used Azure for Students), Terraform ≥ 1.6, Azure CLI, Python 3.10–3.12 for Prowler.
 
 ```bash
 az login
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+export TF_VAR_operator_ip=$(curl -s https://api.ipify.org) # lets Terraform create keys through the vault firewall
 
-# SSH key used only for this lab
-ssh-keygen -t ed25519 -N "" -f ~/.ssh/soc2lab_ed25519
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/soc2lab_ed25519 # lab-only SSH key
 
 terraform init
-terraform plan -out lab.tfplan # 25 resources
+terraform plan -out lab.tfplan # 41 resources
 terraform apply lab.tfplan
-
-# optional: e-mail alerts
-terraform apply -var alert_email=you@example.com
+terraform plan -detailed-exitcode # 0 = no drift
 ```
 
-Notes from my deployment:
+Things I hit while deploying:
 
-- **Region:** my subscription had an Azure Policy allowing only five regions, so the default is `northcentralus`. Check yours with `az policy assignment list`.
-- **VM size:** `Standard_B1s` had no capacity in that region (`SkuNotAvailable`). `Standard_B2ats_v2` did and costs slightly less ($0.0094/h). Check with `az vm list-skus --location <region> --size Standard_B`.
-- **Drift:** after apply, `terraform plan -detailed-exitcode` returns 0. The code matches what is running.
-- **Cost:** about $7/month if left running (VM + 30 GB HDD); a build–scan–destroy cycle costs well under $1.
+- **Region policy.** My subscription only allowed five regions, so the default is `northcentralus` (`az policy assignment list` shows yours).
+- **Capacity.** `Standard_B1s` returned `SkuNotAvailable` there. `Standard_B2ats_v2` was available and cheaper ($0.0094/h).
+- **Azure edits the lifecycle policy.** Enabling flow-log retention makes Azure add its own rule to the storage lifecycle policy, which Terraform then tried to delete. The storage module ignores rule changes after creation, with a comment explaining why.
+- **RBAC propagation.** Key Vault data-plane calls fail for about a minute after a role assignment, so the security module waits with `time_sleep` before creating keys and before storage and disk use them.
+
+**Cost** (list prices, North Central US): about $0.50/day while running. That's the VM at $0.0094/h, the private endpoint at $0.01/h, the HDD disk, and pennies for Key Vault, storage and Log Analytics. A build–scan–destroy cycle costs under $1.
 
 ## How I ran the scan
 
@@ -83,63 +96,54 @@ prowler azure --az-cli-auth \
   --compliance soc2_azure \
   --excluded-service entra \
   --output-formats csv json-ocsf html \
-  --output-directory reports/scan
-python3 scripts/redact_report.py reports/scan/prowler-soc2.html soc2-report.html
+  --output-directory reports/scan-final
+python3 scripts/redact_report.py reports/scan-final/prowler-soc2.html soc2-report.html
 ```
 
-**Scope.** Prowler assesses the whole subscription, not just the resource group. The subscription contained
-only this lab plus `NetworkWatcherRG`, which Azure creates automatically. I excluded the `entra` (Entra ID)
-checks: my subscription lives in my university's directory, which I don't administer, so those checks would
-assess the university's users and settings, not my environment.
+**Scope.** Prowler assesses the whole subscription, not just the resource group. Besides this lab, the subscription held
+only `NetworkWatcherRG`, which Azure creates automatically. I excluded the `entra` (Entra ID) checks: the subscription
+lives in my university's directory, which I don't administer, so those checks would assess the university's users,
+not my environment.
 
 **Redaction.** `scripts/redact_report.py` replaces every GUID (subscription, tenant, object and role-assignment IDs),
-e-mail address and `*.onmicrosoft.com` domain, and fails if anything identifying survives. Check IDs, statuses,
-severities, resource types and resource names are untouched.
+e-mail address and `*.onmicrosoft.com` domain with visible `[REDACTED-…]` markers, then fails if anything identifying
+survives. Check IDs, statuses, severities, resource types and resource names are untouched.
 
-## Results
+## Results (final scan)
 
-### What the scan assessed
+| Scope                                      | What was assessed                                     | Pass   | Fail   |
+| ------------------------------------------ | ----------------------------------------------------- | ------ | ------ |
+| Lab resources                              | storage account, NSG, subnet, OS disk                 | 13     | 0      |
+| Lab: Key Vault                             | vault + 2 keys                                        | 4      | 1      |
+| Subscription: activity-log alerts          | 10 alert rules                                        | 10     | 0      |
+| Subscription: Activity Log export          | diagnostic setting, categories, storage privacy + CMK | 4      | 0      |
+| Region: Network Watcher flow logs          | `NetworkWatcher_northcentralus`                       | 2      | 0      |
+| Subscription: Microsoft Defender for Cloud | 17 plan / integration settings                        | 2      | 15     |
+| **Total**                                  |                                                       | **35** | **16** |
 
-| Scope                                      | Resources / settings                                      | Pass   | Fail   |
-| ------------------------------------------ | --------------------------------------------------------- | ------ | ------ |
-| Lab resources                              | storage account, NSG, subnet, OS disk                     | 10     | 3      |
-| Subscription: activity-log alerts          | 10 alert rules                                            | 10     | 0      |
-| Region: Network Watcher flow logs          | `NetworkWatcher_northcentralus`                           | 1      | 1      |
-| Subscription: Microsoft Defender for Cloud | 17 plan / integration settings                            | 2      | 15     |
-| Subscription: Activity Log export          | diagnostic setting, categories, storage privacy + CMK     | 3      | 1      |
-| **Total (final scan)**                     |                                                           | **26** | **20** |
+### What changed between scans
 
-### What passed (examples)
-
-- SSH, RDP, UDP and HTTP are not open to the internet (`network_*_internet_access_restricted`), and the subnet has an NSG.
-- Log storage: secure transfer required, TLS 1.2 minimum, public blob access disabled, soft delete on, infrastructure encryption on.
-- Activity Log is exported with the Administrative, Security, Policy and Alert categories, and the storage holding it isn't public.
-
-### Remediation between the two scans
-
-The first scan failed all **10 activity-log alert** checks and the **flow-log retention** check. I added
-`modules/monitoring` (10 `azurerm_monitor_activity_log_alert` rules plus a VNet flow log with 90-day retention),
-re-applied and re-scanned. **11 checks moved from FAIL to PASS** and nothing regressed.
-
-One thing I learned here: enabling flow-log retention makes Azure add its own rule to the storage account's
-lifecycle policy, which Terraform then wanted to delete on the next apply. The storage module now ignores
-lifecycle-rule changes after creation, with a comment explaining why.
+- **Scan 1 → 2 (11 fixes).** All 10 activity-log alert checks failed: nobody would be told if a firewall rule or policy changed.
+  `modules/monitoring` added the 10 alerts and a VNet flow log kept for 90 days.
+- **Scan 2 → 3 (5 fixes, 4 new passes).**
+  - Storage, the activity-log storage and the VM disk were encrypted with Microsoft-managed keys. They now use my own
+    Key Vault keys, which I can rotate or revoke, and rotation is automatic.
+  - Storage had only a firewall-restricted public endpoint. It now also has a private endpoint.
+  - Flow logs weren't analyzed centrally. They now feed Traffic Analytics.
+  - The new Key Vault brought 5 checks of its own: rotation on both keys, audit logging and recoverability pass; the private endpoint fails.
 
 ### What still fails, and why
 
-| Finding                                                                                                                                                                                | Severity | Scope        | Risk                                                                                                          | Fix / why not applied here                                                                                                                                                                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 12 Defender for Cloud plans off (Servers, Storage, ARM, Key Vault, DNS, SQL, Cosmos DB, Containers, App Service, …) + container image scanning + Log Analytics agent auto-provisioning | high     | subscription | No threat detection or vulnerability assessment on workloads; attacks on the VM or storage would go unnoticed | Enable the plans you actually use (`azurerm_security_center_subscription_pricing`). Defender for Servers P1 is ~$5/server/month and Storage ~$10/account/month, so not enabled on a student lab |
-| IoT Hub Defender                                                                                                                                                                       | high     | subscription | Not applicable: there is no IoT Hub                                                                           | Expected fail; no IoT resources                                                                                                                                                                 |
-| Storage not encrypted with a customer-managed key                                                                                                                                      | high     | lab          | Microsoft-managed keys can't be rotated or revoked by you, so there's no crypto-shredding                     | Key Vault + key + `customer_managed_key` block (Key Vault ~$0.03/10k ops; needs a purge-protected vault)                                                                                        |
-| Activity-log storage not CMK-encrypted                                                                                                                                                 | medium   | lab          | Same as above, for the audit trail                                                                            | Same fix                                                                                                                                                                                        |
-| OS disk not encrypted with CMK                                                                                                                                                         | medium   | lab          | Same as above, for VM data                                                                                    | Disk Encryption Set backed by Key Vault                                                                                                                                                         |
-| No private endpoint on storage                                                                                                                                                         | medium   | lab          | Storage still has a public endpoint (locked to the subnet by firewall)                                        | `azurerm_private_endpoint` + private DNS zone (~$7.30/month)                                                                                                                                    |
-| Flow logs not sent to Traffic Analytics                                                                                                                                                | high     | region       | Flow logs sit in storage and aren't centrally analyzed                                                        | Log Analytics workspace + Traffic Analytics (~$2.30/GB processed)                                                                                                                               |
+| Finding                                                                                                                                                                                | Severity | Scope        | Risk                                                                                                                     | Fix / why not applied here                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12 Defender for Cloud plans off (Servers, Storage, ARM, Key Vault, DNS, App Service, SQL ×4, Cosmos DB, Containers) + container image scanning + Log Analytics agent auto-provisioning | high     | subscription | No threat detection or vulnerability assessment on workloads; an attack on the VM or storage would go unnoticed          | Enable the plans for services you run (`azurerm_security_center_subscription_pricing`). Servers P1 is ~$5/server/month and Storage ~$10/account/month. Enabling 12 paid plans for services this lab doesn't use would raise the score without improving security |
+| IoT Hub Defender                                                                                                                                                                       | high     | subscription | Not applicable: there is no IoT Hub                                                                                      | Expected fail                                                                                                                                                                                                                                                    |
+| Key Vault without a private endpoint                                                                                                                                                   | high     | lab          | The vault has a public endpoint, though its firewall denies everything except trusted Azure services and the operator IP | `azurerm_private_endpoint` for `vault` + `privatelink.vaultcore.azure.net` zone (~$7.30/month); Terraform would then need to run from inside the VNet                                                                                                            |
 
-What I took from this: the network and storage hardening in the code passed every check it touches. The
-remaining gaps are mostly **detection and key management**, which cost money, and a real environment
-would close them in that order: Defender for Servers and Storage, then CMK, then private endpoints.
+What I took from this: the first scan's failures were almost all **detection and key management**, not exposure.
+The network and storage controls passed from the start. A real environment would close the gaps in that order:
+alerting and flow logs (free), then customer-managed keys and private endpoints (cheap), then the Defender plans
+that match its workloads.
 
 ## Tear down
 
@@ -147,19 +151,22 @@ would close them in that order: Defender for Servers and Storage, then CMK, then
 terraform destroy
 ```
 
-This removes every resource above, including the subscription Activity Log export and the flow log.
-`NetworkWatcherRG` was created by Azure, not Terraform, so it stays. It's free, and you can delete it with
-`az group delete -n NetworkWatcherRG` if nothing else uses it.
+This removes every resource above, including the subscription Activity Log export, the alerts and the flow log.
+
+- **Key Vault name:** because purge protection is on (required for customer-managed keys), the vault stays soft-deleted for 7 days. Its name can't be reused until then. It costs nothing.
+- **NetworkWatcherRG:** created by Azure, not Terraform. It's free; delete it with `az group delete -n NetworkWatcherRG` if nothing else uses it.
 
 ## Files
 
 ```
 main.tf  variables.tf  outputs.tf  versions.tf
-modules/{network,compute,storage,identity,monitoring}/
+modules/{network,compute,storage,identity,security,monitoring}/
 scripts/redact_report.py
-soc2-report.html                              final scan (redacted)
-reports/soc2-report-before-remediation.html   first scan (redacted)
-reports/soc2-findings-after.csv               final findings, SOC 2 criteria mapping (redacted)
+.github/workflows/terraform-ci.yml
+soc2-report.html                               final scan (redacted)
+reports/soc2-report-before-remediation.html    scan 1
+reports/soc2-report-scan2.html                 scan 2
+reports/soc2-findings.csv                      final findings + SOC 2 criteria mapping
 ```
 
-Raw, unredacted scan output stays in `reports/raw`, `reports/scan` and `reports/scan-after`, which are git-ignored.
+Raw, unredacted scan output stays in the git-ignored `reports/raw`, `reports/scan*` directories.

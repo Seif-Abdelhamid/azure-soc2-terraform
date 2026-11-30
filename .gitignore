@@ -8,3 +8,4 @@ reports/raw/
 *.auto.tfvars
 reports/scan/
 reports/scan-after/
+reports/scan-final/

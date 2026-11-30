@@ -34,3 +34,8 @@ variable "identity_id" {
 variable "tags" {
   type = map(string)
 }
+
+variable "disk_encryption_set_id" {
+  description = "Disk Encryption Set (customer-managed key) for the OS disk."
+  type        = string
+}

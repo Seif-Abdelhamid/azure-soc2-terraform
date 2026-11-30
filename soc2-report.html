@@ -52,10 +52,10 @@
                 </div>
                 </li>
                 <li class="list-group-item">
-                <b>Parameters used:</b> azure --az-cli-auth --compliance soc2_azure --excluded-service entra --output-formats csv json-ocsf html --output-directory reports/scan-after --output-filename prowler-soc2 --no-banner
+                <b>Parameters used:</b> azure --az-cli-auth --compliance soc2_azure --excluded-service entra --output-formats csv json-ocsf html --output-directory reports/scan-final --output-filename prowler-soc2 --no-banner
                 </li>
                 <li class="list-group-item">
-                <b>Date:</b> 2026-11-30T10:10:59.051184
+                <b>Date:</b> 2026-11-30T10:58:57.897741
                 </li>
             </ul>
             </div>
@@ -100,22 +100,22 @@
                 </div>
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item">
-                        <b>Total Findings:</b> 46
+                        <b>Total Findings:</b> 51
                     </li>
                     <li class="list-group-item">
-                        <b>Passed:</b> 26
+                        <b>Passed:</b> 35
                     </li>
                     <li class="list-group-item">
                         <b>Passed (Muted):</b> 0
                     </li>
                     <li class="list-group-item">
-                        <b>Failed:</b> 20
+                        <b>Failed:</b> 16
                     </li>
                     <li class="list-group-item">
                         <b>Failed (Muted):</b> 0
                     </li>
                     <li class="list-group-item">
-                        <b>Total Resources:</b> 31
+                        <b>Total Resources:</b> 34
                     </li>
                 </ul>
             </div>
@@ -895,6 +895,247 @@ This blind spot increases dwell time and blast radius.</p></td>
                         
                         <tr class="p-3 mb-2 bg-success-custom">
                             <td>PASS</td>
+                            <td>high</td>
+                            <td>keyvault</td>
+                            <td>northcentralus</td>
+                            <td>keyvault<wbr />_key<wbr />_rotation<wbr />_enabled</td>
+                            <td>Key Vault key has automatic rotation enabled</td>
+                            <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.KeyVault/vaults/kv-soc2lab-vhxj5/keys/cmk-disk</td>
+                            <td></td>
+                            <td>Key cmk-disk in Key Vault kv-soc2lab-vhxj5 from subscription Azure for Students ([REDACTED-ID]) has a rotation policy set.</td>
+                            <td><p class="show-read-more">Without <strong>auto-rotation</strong>, keys may outlive policy, increasing exposure if material is leaked and weakening <strong>confidentiality</strong>.<br />
+<br />
+Expired keys without planned rollover can break decrypt/unwrap operations, impacting <strong>availability</strong>. Long-lived keys hinder incident response and enable prolonged misuse of stale versions.</p></td>
+                            <td><p class="show-read-more">Define a per-key <strong>rotation policy</strong> to automatically <code>Rotate</code> on a fixed cadence (e.g., <code>P2Y</code>) and set an <strong>expiry</strong> to enforce lifecycle.<br />
+<br />
+Use versionless key URIs in dependent services, apply <strong>least privilege</strong> to rotation roles, enable near-expiry notifications, and monitor events for <strong>defense in depth</strong>.</p> <a class="read-more" href="https://hub.prowler.com/check/keyvault_key_rotation_enabled"><i class="fas fa-external-link-alt"></i></a></td>
+                            <td><p class="show-read-more">
+&#x2022;PCI-4.0: 3.7.4.5, 3.7.5.2, 8.2.2.8, 8.2.2.9, 8.3.10.1.2, 8.3.10.1.3, 8.3.5.2, 8.3.5.3, 8.3.7.2, 8.3.7.3, 8.3.9.2, 8.3.9.3, 8.6.3.3, 8.6.3.4
+
+&#x2022;SOC2: pi_1_5
+
+&#x2022;RBI-Cyber-Security-Framework: annex_i_1_3
+
+&#x2022;SecNumCloud-3.2: 10.5
+
+&#x2022;CIS-6.0: 8.3.9
+
+&#x2022;HIPAA: 164_308_a_1_ii_b, 164_308_a_3_ii_c, 164_308_a_4_ii_a, 164_308_a_4_ii_c, 164_308_a_5_ii_d, 164_312_a_2_iv, 164_312_c_1, 164_312_c_2, 164_312_e_2_ii
+
+&#x2022;CIS-2.1: 8.8
+
+&#x2022;C5-2025: OPS-31.02B, IAM-08.05B, CRY-03.01B, CRY-04.01B, CRY-04.01AS, CRY-07.01B, CRY-09.02B, CRY-10.01B, CRY-10.01AC, CRY-11.01B, CRY-14.01B, PSS-07.02B
+
+&#x2022;CCC-v2025.10: CCC.Core.CN13.AR02, CCC.Core.CN13.AR03, CCC.Core.CN11.AR02, CCC.Core.CN11.AR05, CCC.Core.CN11.AR06, CCC.LB.CN08.AR01, CCC.KeyMgmt.CN03.AR01
+
+&#x2022;GDPR: article_25
+
+&#x2022;CIS-4.0: 9.3.9
+
+&#x2022;CIS-3.0: 3.3.8
+
+&#x2022;NIS2: 9.2.c, 9.2.c.iv, 9.2.c.v, 11.6.2.c
+
+&#x2022;CIS-2.0: 8.8
+
+&#x2022;CIS-5.0: 8.3.9
+</p></td>
+                        </tr>
+                        
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
+                            <td>high</td>
+                            <td>keyvault</td>
+                            <td>northcentralus</td>
+                            <td>keyvault<wbr />_key<wbr />_rotation<wbr />_enabled</td>
+                            <td>Key Vault key has automatic rotation enabled</td>
+                            <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.KeyVault/vaults/kv-soc2lab-vhxj5/keys/cmk-storage</td>
+                            <td></td>
+                            <td>Key cmk-storage in Key Vault kv-soc2lab-vhxj5 from subscription Azure for Students ([REDACTED-ID]) has a rotation policy set.</td>
+                            <td><p class="show-read-more">Without <strong>auto-rotation</strong>, keys may outlive policy, increasing exposure if material is leaked and weakening <strong>confidentiality</strong>.<br />
+<br />
+Expired keys without planned rollover can break decrypt/unwrap operations, impacting <strong>availability</strong>. Long-lived keys hinder incident response and enable prolonged misuse of stale versions.</p></td>
+                            <td><p class="show-read-more">Define a per-key <strong>rotation policy</strong> to automatically <code>Rotate</code> on a fixed cadence (e.g., <code>P2Y</code>) and set an <strong>expiry</strong> to enforce lifecycle.<br />
+<br />
+Use versionless key URIs in dependent services, apply <strong>least privilege</strong> to rotation roles, enable near-expiry notifications, and monitor events for <strong>defense in depth</strong>.</p> <a class="read-more" href="https://hub.prowler.com/check/keyvault_key_rotation_enabled"><i class="fas fa-external-link-alt"></i></a></td>
+                            <td><p class="show-read-more">
+&#x2022;PCI-4.0: 3.7.4.5, 3.7.5.2, 8.2.2.8, 8.2.2.9, 8.3.10.1.2, 8.3.10.1.3, 8.3.5.2, 8.3.5.3, 8.3.7.2, 8.3.7.3, 8.3.9.2, 8.3.9.3, 8.6.3.3, 8.6.3.4
+
+&#x2022;SOC2: pi_1_5
+
+&#x2022;RBI-Cyber-Security-Framework: annex_i_1_3
+
+&#x2022;SecNumCloud-3.2: 10.5
+
+&#x2022;CIS-6.0: 8.3.9
+
+&#x2022;HIPAA: 164_308_a_1_ii_b, 164_308_a_3_ii_c, 164_308_a_4_ii_a, 164_308_a_4_ii_c, 164_308_a_5_ii_d, 164_312_a_2_iv, 164_312_c_1, 164_312_c_2, 164_312_e_2_ii
+
+&#x2022;CIS-2.1: 8.8
+
+&#x2022;C5-2025: OPS-31.02B, IAM-08.05B, CRY-03.01B, CRY-04.01B, CRY-04.01AS, CRY-07.01B, CRY-09.02B, CRY-10.01B, CRY-10.01AC, CRY-11.01B, CRY-14.01B, PSS-07.02B
+
+&#x2022;CCC-v2025.10: CCC.Core.CN13.AR02, CCC.Core.CN13.AR03, CCC.Core.CN11.AR02, CCC.Core.CN11.AR05, CCC.Core.CN11.AR06, CCC.LB.CN08.AR01, CCC.KeyMgmt.CN03.AR01
+
+&#x2022;GDPR: article_25
+
+&#x2022;CIS-4.0: 9.3.9
+
+&#x2022;CIS-3.0: 3.3.8
+
+&#x2022;NIS2: 9.2.c, 9.2.c.iv, 9.2.c.v, 11.6.2.c
+
+&#x2022;CIS-2.0: 8.8
+
+&#x2022;CIS-5.0: 8.3.9
+</p></td>
+                        </tr>
+                        
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
+                            <td>high</td>
+                            <td>keyvault</td>
+                            <td>northcentralus</td>
+                            <td>keyvault<wbr />_logging<wbr />_enabled</td>
+                            <td>Key Vault has at least one diagnostic setting with audit logging enabled</td>
+                            <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.KeyVault/vaults/kv-soc2lab-vhxj5</td>
+                            <td></td>
+                            <td>Key Vault kv-soc2lab-vhxj5 in subscription Azure for Students ([REDACTED-ID]) has a diagnostic setting with audit logging.</td>
+                            <td><p class="show-read-more">Without <strong>Key Vault audit logging</strong>, access and changes to keys, secrets, and certificates are untracked.<br />
+<br />
+Attackers can misuse keys to decrypt data, alter or delete crypto material, and evade detection-eroding <strong>confidentiality</strong> and <strong>integrity</strong> and delaying <strong>incident response</strong>.</p></td>
+                            <td><p class="show-read-more">Enable <strong>diagnostic settings</strong> to collect <code>AuditEvent</code> logs and send them to a central sink. Apply <strong>least privilege</strong> to log access, enforce secure <strong>retention/immutability</strong>, monitor with alerts for anomalous operations, and use <strong>separation of duties</strong> to prevent logging bypass.</p> <a class="read-more" href="https://hub.prowler.com/check/keyvault_logging_enabled"><i class="fas fa-external-link-alt"></i></a></td>
+                            <td><p class="show-read-more">
+&#x2022;PCI-4.0: 10.3.2.4, 10.3.3.6, 10.3.4.5, 3.5.1.5, 8.3.2.9, A1.2.1.11
+
+&#x2022;ProwlerThreatScore-1.0: 3.1.7
+
+&#x2022;SOC2: cc_7_2, cc_7_3, cc_a_1_1, pi_1_2
+
+&#x2022;RBI-Cyber-Security-Framework: annex_i_7_4
+
+&#x2022;SecNumCloud-3.2: 10.5, 12.6
+
+&#x2022;CIS-6.0: 6.1.1.4
+
+&#x2022;HIPAA: 164_308_a_1_ii_d, 164_308_a_3_ii_a, 164_308_a_4_ii_a, 164_308_a_5_ii_c, 164_308_a_6_ii, 164_312_b, 164_312_c_2, 164_312_e_2_i
+
+&#x2022;ISO27001-2022: A.8.15
+
+&#x2022;CIS-2.1: 5.1.4
+
+&#x2022;C5-2025: OIS-08.07B, AM-01.01AC, OPS-11.02AC, OPS-15.01B, OPS-15.02B, OPS-15.03B, OPS-15.01AC, OPS-26.05B, CRY-10.01B, CRY-10.01AC, CRY-11.01B, CRY-19.01B, DEV-08.02B, SIM-03.06B, SIM-03.07B, PSS-04.01B, PSS-07.02B
+
+&#x2022;CCC-v2025.10: CCC.Core.CN11.AR04, CCC.Core.CN04.AR02, CCC.Core.CN04.AR03, CCC.Logging.CN01.AR02, CCC.KeyMgmt.CN01.AR01
+
+&#x2022;ENS-RD2022: op.acc.5.r3.az.kv.1, op.acc.6.r3.az.kv.1
+
+&#x2022;GDPR: article_30
+
+&#x2022;CIS-4.0: 7.1.1.4
+
+&#x2022;CIS-3.0: 6.1.4
+
+&#x2022;NIS2: 2.1.2.h, 3.2.1, 3.2.3.c, 3.2.3.d, 3.2.3.e, 3.2.3.g, 9.2.c, 9.2.c.iv, 9.2.c.v, 9.2.c.vii, 11.2.2.f
+
+&#x2022;CIS-2.0: 5.1.5
+
+&#x2022;CIS-5.0: 6.1.1.4
+</p></td>
+                        </tr>
+                        
+                        <tr class="table-danger">
+                            <td>FAIL</td>
+                            <td>high</td>
+                            <td>keyvault</td>
+                            <td>northcentralus</td>
+                            <td>keyvault<wbr />_private<wbr />_endpoints</td>
+                            <td>Key Vault uses private endpoints</td>
+                            <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.KeyVault/vaults/kv-soc2lab-vhxj5</td>
+                            <td></td>
+                            <td>Keyvault kv-soc2lab-vhxj5 from subscription Azure for Students ([REDACTED-ID]) is not using private endpoints.</td>
+                            <td><p class="show-read-more">Without <strong>private endpoints</strong>, the vault relies on a public endpoint, expanding exposure to scanning and misconfigured allowlists. Egress controls are harder to enforce, enabling unauthorized secret retrieval for <strong>data exfiltration</strong> and potential key misuse, impacting confidentiality and integrity.</p></td>
+                            <td><p class="show-read-more">Enable <strong>Private Endpoints</strong> for each Key Vault and disable public network access. Use private DNS so the vault FQDN resolves to the private IP. Apply <strong>least privilege</strong> with RBAC and managed identities, restrict traffic with NSGs and routing, and monitor access logs as part of <strong>defense in depth</strong>.</p> <a class="read-more" href="https://hub.prowler.com/check/keyvault_private_endpoints"><i class="fas fa-external-link-alt"></i></a></td>
+                            <td><p class="show-read-more">
+&#x2022;PCI-4.0: 1.2.8.38, 1.3.1.42, 1.3.2.42, 1.4.2.40, 1.5.1.38, A1.1.3.38
+
+&#x2022;SOC2: cc_3_3
+
+&#x2022;RBI-Cyber-Security-Framework: annex_i_1_3
+
+&#x2022;SecNumCloud-3.2: 10.5
+
+&#x2022;CIS-6.0: 8.3.7, 8.3.8
+
+&#x2022;HIPAA: 164_308_a_1_ii_b, 164_308_a_4_ii_a
+
+&#x2022;CIS-2.1: 8.7
+
+&#x2022;C5-2025: CRY-10.01B, CRY-10.01AC, CRY-11.01B, DEV-12.02B, PSS-07.02B
+
+&#x2022;CCC-v2025.10: CCC.Core.CN11.AR04, CCC.Core.CN05.AR01, CCC.Core.CN05.AR04, CCC.Core.CN05.AR05, CCC.ObjStor.CN01.AR01, CCC.ObjStor.CN01.AR02, CCC.ObjStor.CN01.AR03, CCC.ObjStor.CN01.AR04
+
+&#x2022;ENS-RD2022: op.exp.10.az.kv.2, mp.com.4.r2.az.aks.1
+
+&#x2022;CIS-4.0: 9.3.8
+
+&#x2022;CIS-3.0: 3.3.7
+
+&#x2022;NIS2: 9.2.c, 9.2.c.iv, 9.2.c.v, 11.2.2.d
+
+&#x2022;CIS-2.0: 8.7
+
+&#x2022;CIS-5.0: 8.3.7, 8.3.8
+</p></td>
+                        </tr>
+                        
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
+                            <td>high</td>
+                            <td>keyvault</td>
+                            <td>northcentralus</td>
+                            <td>keyvault<wbr />_recoverable</td>
+                            <td>Key Vault has soft delete and purge protection enabled</td>
+                            <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.KeyVault/vaults/kv-soc2lab-vhxj5</td>
+                            <td></td>
+                            <td>Keyvault kv-soc2lab-vhxj5 from subscription Azure for Students ([REDACTED-ID]) is recoverable.</td>
+                            <td><p class="show-read-more">Absent these protections, deleted vaults or objects can be permanently removed, cutting access to keys, secrets, and certificates. This can render data unreadable, break app authentication, and halt signing/verification, degrading <strong>availability</strong> and <strong>integrity</strong>. Malicious insiders can purge to block recovery.</p></td>
+                            <td><p class="show-read-more">Enable both <code>enable_soft_delete</code> and <code>enable_purge_protection</code> on all vaults. Enforce with policy, restrict purge/recover to <strong>least privilege</strong> and apply <strong>separation of duties</strong>. Keep backups and test recovery. Monitor delete/purge with alerts. <em>Adjust retention to business needs</em> to strengthen defense in depth.</p> <a class="read-more" href="https://hub.prowler.com/check/keyvault_recoverable"><i class="fas fa-external-link-alt"></i></a></td>
+                            <td><p class="show-read-more">
+&#x2022;SOC2: pi_1_5
+
+&#x2022;RBI-Cyber-Security-Framework: annex_i_12
+
+&#x2022;SecNumCloud-3.2: 10.5, 12.5, 17.4
+
+&#x2022;CIS-6.0: 8.3.5
+
+&#x2022;HIPAA: 164_308_a_7_i, 164_308_a_7_ii_a, 164_308_a_7_ii_b, 164_308_a_7_ii_c, 164_312_a_2_ii, 164_312_c_1
+
+&#x2022;CIS-2.1: 8.5
+
+&#x2022;C5-2025: CRY-10.01B, CRY-10.01AC, CRY-16.02B, PSS-07.02B
+
+&#x2022;CCC-v2025.10: CCC.Core.CN11.AR04, CCC.KeyMgmt.CN01.AR01
+
+&#x2022;ENS-RD2022: op.exp.10.az.kv.1
+
+&#x2022;GDPR: article_32
+
+&#x2022;CIS-4.0: 9.3.5
+
+&#x2022;CIS-3.0: 3.3.5
+
+&#x2022;NIS2: 4.1.1, 4.1.2.f, 4.1.2.g, 4.1.4, 4.2.2.b, 4.2.2.e, 9.2.c, 9.2.c.iv, 9.2.c.v, 9.2.c.vi, 12.1.2.c, 12.2.2.b
+
+&#x2022;CIS-2.0: 8.5
+
+&#x2022;CIS-5.0: 8.3.5
+</p></td>
+                        </tr>
+                        
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
                             <td>medium</td>
                             <td>monitor</td>
                             <td>global</td>
@@ -1513,8 +1754,8 @@ Use <strong>immutable storage</strong> or a <strong>SIEM</strong>, enforce cover
 </p></td>
                         </tr>
                         
-                        <tr class="table-danger">
-                            <td>FAIL</td>
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
                             <td>medium</td>
                             <td>monitor</td>
                             <td>northcentralus</td>
@@ -1522,7 +1763,7 @@ Use <strong>immutable storage</strong> or a <strong>SIEM</strong>, enforce cover
                             <td>Storage account storing Activity Log data is encrypted with a customer-managed key</td>
                             <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.Storage/storageAccounts/soc2labvhxj5logs</td>
                             <td></td>
-                            <td>Storage account soc2labvhxj5logs storing activity log in subscription Azure for Students ([REDACTED-ID]) is not encrypted with Customer Managed Key.</td>
+                            <td>Storage account soc2labvhxj5logs storing activity log in subscription Azure for Students ([REDACTED-ID]) is encrypted with Customer Managed Key or not necessary.</td>
                             <td><p class="show-read-more">Storing activity logs without <strong>CMK</strong> weakens confidentiality and control of audit data. You lose independent key ownership, limiting rapid rotation/revocation and separation of duties. If storage credentials are compromised, attackers can exfiltrate logs that map resources and changes, aiding targeted attacks and hindering effective incident response.</p></td>
                             <td><p class="show-read-more">Encrypt the storage account that holds exported <strong>Activity Logs</strong> with <strong>Customer-Managed Keys</strong> via Azure Key Vault or Managed HSM. Apply <strong>least privilege</strong> to key usage, enforce regular rotation and revocation, and enable soft delete and purge protection. Complement with network isolation and immutable retention for <strong>defense in depth</strong>.</p> <a class="read-more" href="https://hub.prowler.com/check/monitor_storage_account_with_activity_logs_cmk_encrypted"><i class="fas fa-external-link-alt"></i></a></td>
                             <td><p class="show-read-more">
@@ -1599,8 +1840,8 @@ Adversaries gain <strong>reconnaissance</strong> to map controls, craft targeted
 </p></td>
                         </tr>
                         
-                        <tr class="table-danger">
-                            <td>FAIL</td>
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
                             <td>high</td>
                             <td>network</td>
                             <td>northcentralus</td>
@@ -1608,7 +1849,7 @@ Adversaries gain <strong>reconnaissance</strong> to map controls, craft targeted
                             <td>Network Watcher has flow logs enabled and sent to a Log Analytics workspace</td>
                             <td>/subscriptions/[REDACTED-ID]/resourceGroups/NetworkWatcherRG/providers/Microsoft.Network/networkWatchers/NetworkWatcher<wbr />_northcentralus</td>
                             <td></td>
-                            <td>Network Watcher NetworkWatcher<wbr />_northcentralus from subscription Azure for Students ([REDACTED-ID]) has enabled flow logs that are not configured to send traffic analytics to a Log Analytics workspace</td>
+                            <td>Network Watcher NetworkWatcher<wbr />_northcentralus from subscription Azure for Students ([REDACTED-ID]) has flow logs that are captured and sent to Log Analytics workspace</td>
                             <td><p class="show-read-more">Missing, disabled, or non-centralized flow logging blinds visibility into network behavior, hindering detection of:<br />
 - <strong>Lateral movement</strong> and internal scanning<br />
 - <strong>C2 beacons</strong> and exfiltration patterns<br />
@@ -2010,8 +2251,8 @@ Exposed objects can be scraped at scale, enabling data exfiltration and intellig
 </p></td>
                         </tr>
                         
-                        <tr class="table-danger">
-                            <td>FAIL</td>
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
                             <td>high</td>
                             <td>storage</td>
                             <td>northcentralus</td>
@@ -2019,7 +2260,7 @@ Exposed objects can be scraped at scale, enabling data exfiltration and intellig
                             <td>Azure Storage account uses customer-managed keys (CMKs) for encryption</td>
                             <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.Storage/storageAccounts/soc2labvhxj5logs</td>
                             <td></td>
-                            <td>Storage account soc2labvhxj5logs from subscription Azure for Students ([REDACTED-ID]) does not encrypt with CMKs.</td>
+                            <td>Storage account soc2labvhxj5logs from subscription Azure for Students ([REDACTED-ID]) encrypts with CMKs.</td>
                             <td><p class="show-read-more">Without <strong>CMK</strong>, keys are provider-controlled, reducing <strong>confidentiality</strong> and governance.<br />
 - Cannot promptly revoke access during incidents<br />
 - No custom rotation or separation of duties<br />
@@ -2114,8 +2355,8 @@ This weakens data sovereignty and hinders effective crypto-shredding.</p></td>
 </p></td>
                         </tr>
                         
-                        <tr class="table-danger">
-                            <td>FAIL</td>
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
                             <td>medium</td>
                             <td>storage</td>
                             <td>northcentralus</td>
@@ -2123,7 +2364,7 @@ This weakens data sovereignty and hinders effective crypto-shredding.</p></td>
                             <td>Storage account has private endpoint connections</td>
                             <td>/subscriptions/[REDACTED-ID]/resourceGroups/rg-soc2lab-vhxj5/providers/Microsoft.Storage/storageAccounts/soc2labvhxj5logs</td>
                             <td></td>
-                            <td>Storage account soc2labvhxj5logs from subscription Azure for Students ([REDACTED-ID]) does not have private endpoint connections.</td>
+                            <td>Storage account soc2labvhxj5logs from subscription Azure for Students ([REDACTED-ID]) has private endpoint connections.</td>
                             <td><p class="show-read-more">Relying on the <strong>public endpoint</strong> widens exposure:<br />
 - Confidentiality: higher risk of key/SAS compromise and unauthorized reads<br />
 - Integrity: abused creds enable writes/deletes<br />
@@ -2322,8 +2563,8 @@ Apply <strong>least privilege</strong> to SAS and keys, rotate if exposure is su
 </p></td>
                         </tr>
                         
-                        <tr class="table-danger">
-                            <td>FAIL</td>
+                        <tr class="p-3 mb-2 bg-success-custom">
+                            <td>PASS</td>
                             <td>medium</td>
                             <td>vm</td>
                             <td>northcentralus</td>
@@ -2331,7 +2572,7 @@ Apply <strong>least privilege</strong> to SAS and keys, rotate if exposure is su
                             <td>Virtual Machine OS or data disk is encrypted with a customer-managed key (CMK)</td>
                             <td>/subscriptions/[REDACTED-ID]/resourceGroups/RG-SOC2LAB-VHXJ5/providers/Microsoft.Compute/disks/osdisk-soc2lab-vhxj5-vm</td>
                             <td></td>
-                            <td>Disk &#39;[REDACTED-ID]&#39; is not encrypted with a customer-managed key in subscription Azure for Students ([REDACTED-ID]).</td>
+                            <td>Disk &#39;[REDACTED-ID]&#39; is encrypted with a customer-managed key in subscription Azure for Students ([REDACTED-ID]).</td>
                             <td><p class="show-read-more">Without <strong>CMK</strong>, you lose control over key lifecycle and access. This weakens confidentiality and compliance: you can&#39;t enforce independent rotation, promptly revoke keys to crypto-lock stolen copies/snapshots, or separate duties. Misuse or compromise may keep data readable beyond your trust boundary.</p></td>
                             <td><p class="show-read-more">Use <strong>CMK</strong> with disk encryption sets for all attached OS and data disks.<br />
 - Enforce <strong>least privilege</strong> on key usage and scope<br />

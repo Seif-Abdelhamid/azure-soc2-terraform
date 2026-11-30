@@ -75,4 +75,23 @@ resource "azurerm_network_watcher_flow_log" "vnet" {
     enabled = true
     days    = 90
   }
+
+  # Central analysis: flow logs are also processed into the Log Analytics workspace.
+  traffic_analytics {
+    enabled               = true
+    workspace_id          = azurerm_log_analytics_workspace.this.workspace_id
+    workspace_region      = azurerm_log_analytics_workspace.this.location
+    workspace_resource_id = azurerm_log_analytics_workspace.this.id
+    interval_in_minutes   = 60
+  }
+}
+
+resource "azurerm_log_analytics_workspace" "this" {
+  name                = "log-${var.name}"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+  daily_quota_gb      = 1 # hard cap so the lab can't run up a bill
+  tags                = var.tags
 }

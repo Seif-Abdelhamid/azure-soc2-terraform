@@ -1,0 +1,39 @@
+name: terraform-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Init (no backend, no Azure credentials needed)
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate
+
+  redaction:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Published reports contain no account identifiers
+        run: |
+          for f in soc2-report.html reports/soc2-report-before-remediation.html reports/soc2-report-scan2.html reports/soc2-findings.csv; do
+            python3 scripts/redact_report.py "$f" /tmp/check.out
+          done

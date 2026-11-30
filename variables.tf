@@ -60,3 +60,9 @@ variable "alert_email" {
   type        = string
   default     = ""
 }
+
+variable "operator_ip" {
+  description = "Your public IP, allowed through the Key Vault firewall so Terraform can create keys (e.g. $(curl -s https://api.ipify.org))."
+  type        = string
+  default     = ""
+}
